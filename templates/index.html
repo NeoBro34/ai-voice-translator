@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech-to-Text + Translator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="card">
+        <span class="eyebrow">Speech-to-Text + Translator</span>
+        <h1>Uzbek va Korean o'rtasida ovozni matnga, matnni tarjimaga aylantiramiz.</h1>
+        <p>Endi projectda ikki yo'l bor: audio upload yoki brauzer mikrofonidan yozib yuborish. Ikkalasi ham bir xil professional pipeline orqali ishlaydi.</p>
+
+        <form method="post" enctype="multipart/form-data">
+            <div class="grid">
+                <div class="field">
+                    <label for="direction">Translation direction</label>
+                    <select id="direction" name="direction" required>
+                        {% for key, direction in directions.items() %}
+                            <option value="{{ key }}" {% if key == selected_direction %}selected{% endif %}>
+                                {{ direction.source_label }} -> {{ direction.target_label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="audio">Audio file</label>
+                    <input id="audio" type="file" name="audio" accept="audio/*" required>
+                </div>
+            </div>
+
+            <button type="submit">Transcribe and Translate</button>
+        </form>
+
+        <section class="recording-panel">
+            <div class="panel-header">
+                <h2>Speak with microphone</h2>
+                <span class="eyebrow">Step 2</span>
+            </div>
+            <p>Brauzerdan ovoz yozib, to'g'ridan-to'g'ri serverga yuboring. Bu desktop va mobile brauzerlarda mikrofon ruxsatiga bog'liq.</p>
+
+            <div class="stack">
+                <div class="controls">
+                    <button class="secondary-button" type="button" id="startRecording">Start recording</button>
+                    <button class="secondary-button" type="button" id="stopRecording" disabled>Stop recording</button>
+                    <button class="secondary-button" type="button" id="sendRecording" disabled>Send again</button>
+                </div>
+
+                <audio id="audioPreview" class="hidden" controls></audio>
+                <div class="live-preview">
+                    <h3>Live speech preview</h3>
+                    <p id="liveTranscript">SpeechRecognition tayyor bo'lsa, gapirayotganingizda bu yerda matn ko'rinadi.</p>
+                </div>
+                <div id="recordingStatus" class="status">Microphone hali ishga tushirilmagan. Stop bosilgandan keyin yozuv avtomatik yuboriladi.</div>
+            </div>
+        </section>
+
+        {% if error %}
+            <section id="errorBox" class="message error">{{ error }}</section>
+        {% else %}
+            <section id="errorBox" class="message error hidden"></section>
+        {% endif %}
+
+        {% if transcript or translation %}
+            <section id="resultsSection" class="results">
+                <article class="result-card">
+                    <h2>Source transcript</h2>
+                    <p id="transcriptText">{{ transcript or "Transcript hali yo'q." }}</p>
+                </article>
+                <article class="result-card">
+                    <h2>Translated text</h2>
+                    <p id="translationText">{{ translation or "Tarjima hali yo'q." }}</p>
+                </article>
+            </section>
+        {% else %}
+            <section id="resultsSection" class="results hidden">
+                <article class="result-card">
+                    <h2>Source transcript</h2>
+                    <p id="transcriptText">Transcript hali yo'q.</p>
+                </article>
+                <article class="result-card">
+                    <h2>Translated text</h2>
+                    <p id="translationText">Tarjima hali yo'q.</p>
+                </article>
+            </section>
+        {% endif %}
+
+        <section class="history">
+            <div class="history-header">
+                <h2>Recent translations</h2>
+                <span class="eyebrow">Session</span>
+            </div>
+            <div id="historyList" class="history-list">
+                <div class="history-item">
+                    <div class="history-meta">Hozircha tarix bo'sh</div>
+                    <p>Birinchi tarjima qilingandan keyin bu yerda natijalar ko'rinadi.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
